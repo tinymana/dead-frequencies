@@ -5,6 +5,7 @@
 import { SCOPE_RANGE, SOUND_SPEED, DEPTH_OFFSET, BULKHEAD, CO2, FREQ_MIN } from '../sim/constants.js';
 import { MATERIALS } from '../sim/acousticPhysics.js';
 import { passiveRange } from '../sim/game.js';
+import { ART, ready, SCOPE_HOLE, GAUGE_FACE, KNOB_SKIRT, KNOB_RIDGES } from './consoleArt.js';
 
 export const COLORS = {
   black: '#050a08',
@@ -85,7 +86,10 @@ export class ScopeRenderer {
     const bell = g.bell;
     const bx = bell.px + (bell.x - bell.px) * alpha;
     const by = bell.py + (bell.y - bell.py) * alpha;
-    const R = Math.min(w, h) / 2 - 10 * dpr;
+    const bezelArt = ready(ART.scopeBezel);
+    const half = Math.min(w, h) / 2 - 2 * dpr;
+    // With the rendered bezel, the screen sits just under its rubber gasket.
+    const R = bezelArt ? SCOPE_HOLE * half + 2 * dpr : Math.min(w, h) / 2 - 10 * dpr;
     const cx = w / 2 + (view.shakeX || 0) * dpr;
     const cy = h / 2 + (view.shakeY || 0) * dpr;
     const s = R / SCOPE_RANGE;
@@ -98,14 +102,15 @@ export class ScopeRenderer {
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, w, h);
 
-    // Bezel.
-    ctx.beginPath();
-    ctx.arc(cx, cy, R + 8 * dpr, 0, Math.PI * 2);
-    ctx.fillStyle = '#0b1311';
-    ctx.fill();
-    ctx.lineWidth = 3 * dpr;
-    ctx.strokeStyle = '#1c2a25';
-    ctx.stroke();
+    if (!bezelArt) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 8 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b1311';
+      ctx.fill();
+      ctx.lineWidth = 3 * dpr;
+      ctx.strokeStyle = '#1c2a25';
+      ctx.stroke();
+    }
 
     ctx.save();
     ctx.beginPath();
@@ -263,16 +268,20 @@ export class ScopeRenderer {
     }
     ctx.restore();
 
-    // Bearing ticks on the bezel.
-    ctx.strokeStyle = 'rgba(61,255,138,0.25)';
-    ctx.lineWidth = 1 * dpr;
-    for (let k = 0; k < 36; k++) {
-      const a = (k / 36) * Math.PI * 2;
-      const len = k % 9 === 0 ? 7 : 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * (R + 1 * dpr), cy + Math.sin(a) * (R + 1 * dpr));
-      ctx.lineTo(cx + Math.cos(a) * (R + len * dpr), cy + Math.sin(a) * (R + len * dpr));
-      ctx.stroke();
+    if (bezelArt) {
+      // Rendered steel bezel over the screen edge, plus a faint curved-glass sheen inside it.
+      ctx.drawImage(ART.scopeBezel, cx - half, cy - half, half * 2, half * 2);
+    } else {
+      ctx.strokeStyle = 'rgba(61,255,138,0.25)';
+      ctx.lineWidth = 1 * dpr;
+      for (let k = 0; k < 36; k++) {
+        const a = (k / 36) * Math.PI * 2;
+        const len = k % 9 === 0 ? 7 : 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (R + 1 * dpr), cy + Math.sin(a) * (R + 1 * dpr));
+        ctx.lineTo(cx + Math.cos(a) * (R + len * dpr), cy + Math.sin(a) * (R + len * dpr));
+        ctx.stroke();
+      }
     }
   }
 
@@ -553,14 +562,24 @@ export class GaugeRenderer {
     const cT = this.co2.update(g.bell.co2, dt);
     const atmN = depthM / 10.06 + 1;
     const pT = this.press.update(clamp((atmN - 750) / 100, 0, 1) + jitter * 0.003, dt);
-    const dial = (x, y, r, v, label, value, warnFrom, warnDir) => {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#d9d2b8';
-      ctx.fill();
-      ctx.lineWidth = 3 * dpr;
-      ctx.strokeStyle = '#2b3631';
-      ctx.stroke();
+    const art = ready(ART.gauge);
+    const HOUSING = 2.5 / 2.56; // brass bezel outer radius / half image size
+    const dial = (x, y, outer, v, label, value, warnFrom, warnDir) => {
+      let r = outer;
+      if (art) {
+        // Rendered brass housing and enamel face; ticks and needle are drawn live on top.
+        const size = (2 * outer) / HOUSING;
+        ctx.drawImage(ART.gauge, x - size / 2, y - size / 2, size, size);
+        r = outer * (GAUGE_FACE / HOUSING);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#d9d2b8';
+        ctx.fill();
+        ctx.lineWidth = 3 * dpr;
+        ctx.strokeStyle = '#2b3631';
+        ctx.stroke();
+      }
       const a0 = Math.PI * 0.75;
       const a1 = Math.PI * 2.25;
       for (let k = 0; k <= 10; k++) {
@@ -587,10 +606,22 @@ export class GaugeRenderer {
       ctx.fillStyle = '#222';
       ctx.font = `bold ${Math.round(Math.max(7, r / (4.2 * dpr)) * dpr)}px ui-monospace, "Courier New", monospace`;
       ctx.textAlign = 'center';
-      ctx.fillText(label, x, y + r * 0.42);
+      const small = r < 34 * dpr;
+      if (!small) ctx.fillText(label, x, y + r * 0.42);
+      if (art) {
+        // Curved glass: a soft highlight over the face and needle.
+        const gl = ctx.createRadialGradient(x - r * 0.35, y - r * 0.45, 0, x - r * 0.35, y - r * 0.45, r * 1.1);
+        gl.addColorStop(0, 'rgba(255,255,245,0.28)');
+        gl.addColorStop(0.35, 'rgba(255,255,245,0.06)');
+        gl.addColorStop(1, 'rgba(255,255,245,0)');
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = gl;
+        ctx.fill();
+      }
       ctx.fillStyle = '#ddd';
-      ctx.font = `${Math.round(Math.max(8, r / (3.6 * dpr)) * dpr)}px ui-monospace, "Courier New", monospace`;
-      ctx.fillText(value, x, y + r + 12 * dpr);
+      ctx.font = `${Math.round(Math.max(8, outer / (3.6 * dpr)) * dpr)}px ui-monospace, "Courier New", monospace`;
+      ctx.fillText(small ? `${label} ${value}` : value, x, y + outer + 12 * dpr);
       ctx.textAlign = 'left';
     };
     // Pick whichever arrangement (4×1 or 2×2) gives the biggest dials.
@@ -648,7 +679,30 @@ export class DialRenderer {
     }
 
     // Knurled knob that turns.
-    const kr = R * 0.74;
+    const kr = R * 0.8;
+    if (ready(ART.knob)) {
+      // The render has 60 identical ridges, so turning it within one ridge period looks like a full
+      // turn while the baked lighting stays put. The pointer is drawn live at the true angle.
+      const period = (Math.PI * 2) / KNOB_RIDGES;
+      const size = (2 * kr) / KNOB_SKIRT;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(((angle % period) + period) % period);
+      ctx.drawImage(ART.knob, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, -kr * 0.6);
+      ctx.lineTo(0, -kr * 0.8);
+      ctx.strokeStyle = active ? COLORS.amber : '#e6dcb8';
+      ctx.lineWidth = 3.5 * dpr;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(angle);
@@ -665,14 +719,6 @@ export class DialRenderer {
       ctx.lineWidth = 2 * dpr;
       ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.arc(0, 0, kr * 0.8, 0, Math.PI * 2);
-    ctx.fillStyle = '#4a504a';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(-kr * 0.2, -kr * 0.25, kr * 0.5, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    ctx.fill();
     ctx.beginPath();
     ctx.moveTo(0, -kr * 0.15);
     ctx.lineTo(0, -kr * 0.92);

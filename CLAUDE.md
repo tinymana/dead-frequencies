@@ -5,8 +5,11 @@ approves major design decisions. The CD also owns audio direction, story and puz
 
 ## Non-negotiables
 - **Never silently change approved mechanics or art direction.** Propose in DECISIONS.md and ask.
-- Everything is procedural: Canvas + Web Audio only. **No external images, audio files or
-  third-party runtime dependencies.** Original assets only; log them in ASSET_MANIFEST.md.
+- Everything is procedural: Canvas + Web Audio, no audio files, no third-party runtime dependencies.
+  **Exception (approved 2026-12-20, D-015):** console *hardware* (panels, bezels, frames, buttons,
+  switches, knobs, gauge housings) may be pre-rendered images, but only from the Blender script
+  `tools/blender/build_console.py` (procedural materials, reproducible). Screens, needles and
+  readouts stay live code. Original assets only; log them in ASSET_MANIFEST.md.
 - Look: pitch-black analog diving-bell console. Palette: abyssal black `#050a08`, phosphor green
   `#3dff8a`, CRT amber `#ffae42` (warnings), rusted slate `#111c18`.
 - Every important sound must also have a visual cue (scope rim contact, oscilloscope, ticker) so
@@ -31,3 +34,6 @@ approves major design decisions. The CD also owns audio direction, story and puz
 
 ## Commands
 `npm start` · `npm test` · `node scripts/e2e.cjs`
+Console art: `pip install bpy pillow` then `python tools/blender/build_console.py [part ...]`
+(renders to `tools/blender/out/`, exports WebP to `assets/console/`). Geometry ratios the web code
+depends on are mirrored in `src/ui/consoleArt.js`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-20 — Rendered console hardware
+- Console hardware rendered in Blender (`tools/blender/build_console.py`, Cycles, procedural
+  enamel/rust/brass/bakelite materials): panel plates, scope bezel, CRT frames, ping button,
+  toggle switch, knob, key caps and gauge housings, exported as WebP (~150 KB total).
+- Scope, gauges and dial draw the rendered parts with the live screen, needles and pointer on top;
+  CSS uses the panel/frames/buttons. Falls back to the old code-drawn look if an image fails.
+- Better label contrast on the plates; small gauges show their label beside the reading.
+
 ## 0.1.0 — 2026-12-20 — Act I vertical slice
 - Pure deterministic simulation (`src/sim/`): trench geometry, bell physics and hull damage, 180-ray
   sonar with basalt/silt/hull/organic materials, thermocline refraction and low-frequency ducting.

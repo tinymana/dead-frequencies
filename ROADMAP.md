@@ -3,6 +3,8 @@
 ## Phase 0 — Act I vertical slice ✅ (built 2026-12-20, awaiting CD playtest)
 Sonar raycasting, procedural audio, resonance bulkhead, Lure-Maw stealth, radio logs, phone + desktop layouts.
 
+## Phase 0.5 — Rendered console hardware ✅ (2026-12-20, D-015)
+
 ## Phase 1 — Feel & fear pass (next, after CD playtest)
 - CD headphone pass on every sound: what's scary, what's annoying, what's unreadable.
 - Tune pacing: ping fade time, Maw speed/hearing, CO₂ timer, trench length.

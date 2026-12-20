@@ -7,6 +7,7 @@
     <meta name="description" content="DEAD FREQUENCY — an acoustic submarine thriller. Sound is your only vision." />
     <title>DEAD FREQUENCY</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="preload" as="image" href="assets/console/scope_bezel.webp" />
   </head>
   <body>
     <main id="console" class="console" aria-label="Diving bell console">
@@ -18,7 +19,7 @@
       <section class="panel radio" aria-label="Radio receiver">
         <div class="panel-title">RADIO // <span id="radioTitle">NO CARRIER</span></div>
         <div class="signal" aria-hidden="true"><span>SIG</span><div class="bar"><i id="signalBar"></i></div></div>
-        <pre id="transcript" class="transcript" aria-live="polite"></pre>
+        <pre id="transcript" class="transcript crt" aria-live="polite"></pre>
       </section>
 
       <section class="panel scope-panel" aria-label="Sonar scope">
@@ -27,7 +28,7 @@
       </section>
 
       <section class="panel osc" aria-label="Oscilloscope">
-        <canvas id="osc" role="img" aria-label="Oscilloscope showing the hydrophone signal"></canvas>
+        <canvas id="osc" class="crt" role="img" aria-label="Oscilloscope showing the hydrophone signal"></canvas>
       </section>
 
       <section class="panel gauges" aria-label="Instruments">

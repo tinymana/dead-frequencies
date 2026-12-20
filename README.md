@@ -6,8 +6,9 @@ You're trapped in a windowless diving bell 7,600 m down. Your only view of the w
 scope, an oscilloscope and a radio. Ping to see the trench, but remember: everything down there
 can hear you.
 
-Everything (visuals, UI, physics and sound) is generated in code: HTML5 Canvas + Web Audio API,
-plain ES modules, **zero dependencies, no image or audio files.**
+Sound, screens and physics are generated in code (HTML5 Canvas + Web Audio API, plain ES modules,
+**zero runtime dependencies, no audio files**). The console hardware is rendered in Blender from a
+script in this repo (`tools/blender/build_console.py`) and shipped as ~150 KB of WebP.
 
 ## Run it
 
@@ -48,6 +49,14 @@ Click **[ INITIALIZE HYDROPHONES ]** (browsers only allow audio after a click). 
 npm test                    # Node's built-in test runner: sim, sonar, puzzle, AI, radio, determinism
 node scripts/e2e.cjs        # optional: scripted Playwright run on desktop + phone viewports → screenshots/
                             # (needs `npm start` running and Playwright available)
+```
+
+Rebuild the console art (optional; the WebP files are committed):
+
+```bash
+pip install bpy pillow
+python tools/blender/build_console.py            # all parts, ~2 min on 4 CPU cores
+python tools/blender/build_console.py knob gauge # just some
 ```
 
 Add `?debug` to the URL to expose `window.__df` (game state + controls) for scripted tests.

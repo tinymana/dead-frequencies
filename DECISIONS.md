@@ -18,4 +18,5 @@ Status: **Proposed** (built as a default so it can be judged in the slice, await
 | D-011 | Your own noise radius is drawn on the scope as a dashed ring; passive contacts (creature, crabs, bulkhead hum, relay bearing) are triangles on the rim | Proposed |
 | D-012 | Radio logs: 37.4 Hz (CALYX-4), 88.1 Hz (SURVEYOR distress), 142.6 Hz (Relay 7 beacon, only lockable when deep enough). Lock needs ≈ ±0.6 Hz. **All log text is placeholder for the CD to rewrite** | Proposed |
 | D-013 | Depth display: world top = 7,620 m, Relay 7 ≈ 8,380 m (nod to the 8,400 m poster) | Proposed |
+| D-015 | Console hardware is rendered in Blender (procedural materials, scripted) and used as images; screens stay live code. Relaxes the "no external images" rule for hardware only. Layout stays HTML/CSS so phone layouts keep working | Approved (2026-12-20) |
 | D-014 | The concept art shows portholes; the brief says no windows. The game follows the brief (no windows) | Proposed |

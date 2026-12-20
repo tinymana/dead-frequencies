@@ -1,3 +1,5 @@
 node_modules/
 screenshots/
+tools/blender/out/
+__pycache__/
 .DS_Store
