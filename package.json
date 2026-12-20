@@ -1,0 +1,14 @@
+{
+  "name": "dead-frequency",
+  "version": "0.1.0",
+  "description": "DEAD FREQUENCY — an acoustic submarine thriller (Tiny Mana Studios). Vertical slice.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check": "node --check src/main.js && node --test"
+  }
+}

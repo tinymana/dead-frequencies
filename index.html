@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#050a08" />
+    <meta name="description" content="DEAD FREQUENCY — an acoustic submarine thriller. Sound is your only vision." />
+    <title>DEAD FREQUENCY</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="console" class="console" aria-label="Diving bell console">
+      <header class="plate top">
+        <div class="brand">DEAD FREQUENCY <small>// BELL 03</small></div>
+        <div id="ticker" class="ticker" role="status" aria-live="polite">HYDROPHONES OFFLINE</div>
+      </header>
+
+      <section class="panel radio" aria-label="Radio receiver">
+        <div class="panel-title">RADIO // <span id="radioTitle">NO CARRIER</span></div>
+        <div class="signal" aria-hidden="true"><span>SIG</span><div class="bar"><i id="signalBar"></i></div></div>
+        <pre id="transcript" class="transcript" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel scope-panel" aria-label="Sonar scope">
+        <canvas id="scope" role="img" aria-label="Sonar scope. Pings draw the trench walls; triangles on the rim are sounds you can hear."></canvas>
+        <div id="objective" class="objective"></div>
+      </section>
+
+      <section class="panel osc" aria-label="Oscilloscope">
+        <canvas id="osc" role="img" aria-label="Oscilloscope showing the hydrophone signal"></canvas>
+      </section>
+
+      <section class="panel gauges" aria-label="Instruments">
+        <canvas id="gauges" role="img" aria-label="Depth, pressure, hull and CO2 gauges"></canvas>
+      </section>
+
+      <section class="panel controls" aria-label="Controls">
+        <div class="ctl dial-wrap">
+          <canvas id="dial" class="dial" tabindex="0" role="slider" aria-label="Frequency dial. Drag in a circle, scroll, or use Q and E." aria-valuemin="10" aria-valuemax="800" aria-valuenow="60"></canvas>
+          <div class="readout"><span id="freq">60.0</span><small> Hz</small></div>
+          <div class="lbl">FREQUENCY</div>
+        </div>
+        <div class="ctl ping-wrap">
+          <button id="ping" class="ping-btn" aria-label="Active ping (Space). Hold to drive the transducer at the dial frequency.">
+            <span>PING</span>
+          </button>
+          <div class="lbl">ACTIVE PING</div>
+        </div>
+        <div class="ctl switch-wrap">
+          <button id="silent" class="toggle" aria-pressed="false" aria-label="Silent mode (F)">
+            <span class="lever" aria-hidden="true"></span>
+          </button>
+          <div class="lbl" id="silentLbl">POWER: ON</div>
+        </div>
+        <div class="ctl thrust-wrap">
+          <div id="pad" class="pad" aria-label="Ballast and thrusters">
+            <button data-dir="up" class="up" aria-label="Ascend (W)">▲</button>
+            <button data-dir="left" class="left" aria-label="Sway left (A)">◀</button>
+            <button data-dir="right" class="right" aria-label="Sway right (D)">▶</button>
+            <button data-dir="down" class="down" aria-label="Descend (S)">▼</button>
+          </div>
+          <div class="lbl">BALLAST / THRUST</div>
+        </div>
+      </section>
+    </main>
+
+    <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+      <div class="ov-card">
+        <h1 id="ovTitle" class="ov-title" data-text="DEAD FREQUENCY">DEAD FREQUENCY</h1>
+        <p id="ovSub" class="ov-sub">AN ACOUSTIC SUBMARINE THRILLER</p>
+        <div id="ovBody" class="ov-body">
+          <p>Your diving bell has no windows. Sound is your only vision.</p>
+          <p class="dim">HEADPHONES RECOMMENDED</p>
+        </div>
+        <button id="ovButton" class="ov-button">[ INITIALIZE HYDROPHONES ]</button>
+        <dl class="keys">
+          <dt>W A S D / ARROWS</dt><dd>ballast &amp; thrust</dd>
+          <dt>SPACE</dt><dd>ping · hold to drive a tone</dd>
+          <dt>Q / E (+SHIFT)</dt><dd>tune the dial (fine)</dd>
+          <dt>F</dt><dd>silent mode</dd>
+          <dt>GAMEPAD</dt><dd>stick · A ping · B silent · triggers tune</dd>
+        </dl>
+      </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
